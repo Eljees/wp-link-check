@@ -1,0 +1,20 @@
+# Example: run the checker every Monday and keep the report as a build artifact.
+name: link-check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python3 linkcheck.py "${{ vars.SITE_URL }}" --out report/link-check.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-check
+          path: report/link-check.json
